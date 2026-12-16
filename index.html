@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Jester AI — বাংলা কমেডি ও রোমান্টিক চ্যাটবট</title>
+
+  <meta name="description" content="Jester AI: মজার বাংলা চ্যাটবট" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* =========================================================================
+       1. LIGHTWEIGHT ANDROID WEBVIEW & MOBILE APP FOUNDATION
+       ========================================================================= */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --bg-obsidian: #07080d;
+      --glass-surface: rgba(14, 17, 27, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: #f4f4f6;
+      overscroll-behavior-y: none;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .pt-safe { padding-top: max(0.75rem, var(--sat)); }
+    .pb-safe { padding-bottom: max(0.75rem, var(--sab)); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .chat-scroll::-webkit-scrollbar { width: 4px; }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+
+    /* =========================================================================
+       2. ULTRA-LIGHTWEIGHT GPU AMBIENT BUBBLES (No expensive multi-layer filter blur)
+       ========================================================================= */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #101324 0%, #07080d 75%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .orb-indigo {
+      width: 360px;
+      height: 360px;
+      top: -8%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0) 70%);
+      animation: floatOrbOne 18s ease-in-out infinite alternate;
+    }
+
+    .orb-magenta {
+      width: 380px;
+      height: 380px;
+      top: 22%;
+      right: -15%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.26) 0%, rgba(236, 72, 153, 0) 70%);
+      animation: floatOrbTwo 22s ease-in-out infinite alternate;
+    }
+
+    .orb-amber {
+      width: 340px;
+      height: 340px;
+      bottom: 6%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0) 70%);
+      animation: floatOrbThree 20s ease-in-out infinite alternate;
+    }
+
+    .orb-cyan {
+      width: 320px;
+      height: 320px;
+      bottom: -8%;
+      right: 4%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.22) 0%, rgba(6, 182, 212, 0) 70%);
+      animation: floatOrbFour 24s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrbOne {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(45px, 95px, 0); }
+    }
+
+    @keyframes floatOrbTwo {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-45px, -65px, 0); }
+    }
+
+    @keyframes floatOrbThree {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(55px, -75px, 0); }
+    }
+
+    @keyframes floatOrbFour {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-65px, -30px, 0); }
+    }
+
+    /* =========================================================================
+       3. FAST TRANSLUCENT SURFACES & MICRO-ANIMATIONS
+       ========================================================================= */
+    .glass-panel {
+      background: var(--glass-surface);
+      border-color: var(--glass-border);
+    }
+
+    .glass-bubble-bot {
+      background: rgba(20, 24, 38, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-bubble-user {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.32);
+    }
+
+    @keyframes msgAppear {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .animate-msg { animation: msgAppear 0.2s ease-out forwards; }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.1s infinite ease-in-out 0s; }
+    .dot-2 { animation: pulseDot 1.1s infinite ease-in-out 0.15s; }
+    .dot-3 { animation: pulseDot 1.1s infinite ease-in-out 0.3s; }
+
+    .md-content p + p { margin-top: 0.5rem; }
+    .md-content ul { list-style-type: disc; padding-left: 1.2rem; margin: 0.35rem 0; }
+    .md-content li + li { margin-top: 0.2rem; }
+    .md-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8em;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+    }
+    body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+    button:focus-visible,a:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+
+<body class="flex justify-center selection:bg-indigo-500/30 selection:text-white">
+
+  <!-- =========================================================================
+       MOVING BLURRY COLORFUL BUBBLES BACKGROUND LAYER
+       ========================================================================= -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-magenta"></div>
+    <div class="ambient-orb orb-amber"></div>
+    <div class="ambient-orb orb-cyan"></div>
+  </div>
+
+  <!-- =========================================================================
+       MAIN APP SHELL (Edge-to-edge on Android, max-w-[680px] centered on desktop)
+       ========================================================================= -->
+  <div id="app-shell" class="relative z-10 w-full max-w-[680px] h-[100dvh] flex flex-col sm:border-x sm:border-white/[0.08] bg-[#07080d]/35">
+
+    <!-- =======================================================================
+         1. TOP FROSTED HEADER
+         ======================================================================= -->
+    <header class="pt-safe px-4 pb-2.5 glass-panel border-b shrink-0 z-20">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand Emblem + Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0">
+            <!-- Custom Iconic Smiling Chat-Bubble Jester SVG Emblem -->
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-[1.5px] shadow-lg shadow-indigo-500/25">
+              <div class="w-full h-full rounded-[14px] bg-[#0d101b] flex items-center justify-center">
+                <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Left Jester Hat Horn (Indigo/Violet) -->
+                  <path d="M32 23C27 14 17 12 10 18C14 19 17 22 18 27L32 23Z" fill="url(#hatLeft)"/>
+                  <!-- Right Jester Hat Horn (Amber/Pink) -->
+                  <path d="M32 23C37 14 47 12 54 18C50 19 47 22 46 27L32 23Z" fill="url(#hatRight)"/>
+                  <!-- Jester Bells -->
+                  <circle cx="9.5" cy="19.5" r="3.5" fill="#FBBF24"/>
+                  <circle cx="54.5" cy="19.5" r="3.5" fill="#F472B6"/>
+                  <!-- Smiling Chat Bubble Face -->
+                  <path d="M16 33C16 25.8203 21.8203 21 29 21H35C42.1797 21 48 25.8203 48 33V38C48 45.1797 42.1797 50 35 50H26L18 55V48.5C16.7 46.2 16 43.2 16 38V33Z" fill="#F8FAFC"/>
+                  <!-- Inner Dark Screen Face -->
+                  <rect x="20" y="25" width="24" height="20" rx="8" fill="#131629"/>
+                  <!-- Happy Wink Eyes & Smile -->
+                  <path d="M24.5 33.5C25.5 31.8 27.5 31.8 28.5 33.5" stroke="#A5B4FC" stroke-width="2.3" stroke-linecap="round"/>
+                  <path d="M35.5 33.5C36.5 31.8 38.5 31.8 39.5 33.5" stroke="#F472B6" stroke-width="2.3" stroke-linecap="round"/>
+                  <path d="M28.5 38.5C30.2 40.5 33.8 40.5 35.5 38.5" stroke="#FBBF24" stroke-width="2.3" stroke-linecap="round"/>
+                  <defs>
+                    <linearGradient id="hatLeft" x1="10" y1="14" x2="32" y2="25" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#818CF8"/>
+                      <stop offset="1" stop-color="#6366F1"/>
+                    </linearGradient>
+                    <linearGradient id="hatRight" x1="54" y1="14" x2="32" y2="25" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FBBF24"/>
+                      <stop offset="1" stop-color="#EC4899"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+            <span id="status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 ring-2 ring-[#0b0d14]" title="Demo Mode"></span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="font-bold text-[15px] tracking-tight text-white truncate">Jester AI</h1>
+              <span id="mode-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25 shrink-0">
+                Demo
+              </span>
+            </div>
+            <p id="header-subtitle" class="text-[11px] text-zinc-400 truncate mt-0.5">
+              Stand-Up Comedian • Ready
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Action Buttons -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-clear" type="button" aria-label="Clear Conversation" title="Clear Chat"
+            class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-zinc-300 hover:text-white active:scale-95 transition">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+          </button>
+
+          <button id="btn-settings" type="button" aria-label="API & Model Settings" title="Settings"
+            class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] text-zinc-300 hover:text-white active:scale-95 transition relative">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           HORIZONTAL SCROLLABLE TALKING STYLE (PERSONA) PILL SELECTOR
+           ===================================================================== -->
+      <div id="persona-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2.5 pb-0.5 -mx-1 px-1" role="tablist" aria-label="Talking Styles">
+        <!-- Persona pills dynamically rendered by JS -->
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         2. COMPACT DEMO / API STATUS BANNER
+         ======================================================================= -->
+    <div id="demo-banner" class="px-4 py-2 bg-indigo-950/80 border-b border-indigo-400/15 flex items-center justify-between gap-3 shrink-0 z-10">
+      <p class="text-[11px] text-indigo-200/90 leading-snug">
+        <span class="font-semibold text-white">ডেমো মোড:</span> লাইভ বাংলা AI উত্তরের জন্য আপনার ফ্রি Gemini API Key যুক্ত করুন।
+      </p>
+      <button id="btn-banner-key" type="button"
+        class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-500 to-pink-500 text-white shadow-sm active:scale-95 transition">
+        Key যুক্ত করুন
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         3. CHAT FEED & DYNAMIC EMPTY STATE
+         ======================================================================= -->
+    <main id="chat-feed" class="flex-1 overflow-y-auto chat-scroll px-4 py-4 space-y-4 scroll-smooth">
+      <!-- Chat messages or dynamic persona welcome hero rendered here -->
+    </main>
+
+    <!-- =======================================================================
+         4. BOTTOM INPUT COMPOSER
+         ======================================================================= -->
+    <footer class="glass-panel border-t pt-2.5 pb-safe px-3.5 shrink-0 z-20">
+      <form id="chat-form" class="flex items-end gap-2.5">
+        <div class="flex-1 rounded-2xl bg-white/[0.05] border border-white/[0.1] focus-within:border-indigo-400/60 focus-within:bg-white/[0.07] transition flex items-end px-3.5 py-2.5">
+          <textarea
+            id="user-input"
+            rows="1"
+            placeholder="যেকোনো প্রশ্ন করুন... মজার বাংলা উত্তর পান"
+            class="w-full bg-transparent text-[14px] text-white placeholder-zinc-400 resize-none focus:outline-none max-h-[120px] leading-relaxed"
+          ></textarea>
+        </div>
+
+        <button type="button" id="btn-mic" hidden aria-label="Voice input" aria-pressed="false" class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 text-lg shrink-0 aria-pressed:bg-rose-500/30 aria-pressed:border-rose-400">🎙️</button>
+
+        <button
+          id="btn-send"
+          type="submit"
+          aria-label="Send message"
+          class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-lg shadow-purple-500/25 hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition shrink-0">
+          <svg class="w-5 h-5 translate-x-[1px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+          </svg>
+        </button>
+      </form>
+    </footer>
+
+    <!-- =======================================================================
+         5. TOAST NOTIFICATION (Replaces browser alert() / confirm())
+         ======================================================================= -->
+    <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+      <div id="toast-text" class="px-4 py-2 rounded-full bg-[#161929]/95 border border-white/15 text-white text-xs font-medium shadow-2xl backdrop-blur-md whitespace-nowrap">
+        Copied to clipboard
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         6. CLEAR CHAT CONFIRMATION SHEET
+         ======================================================================= -->
+    <div id="clear-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div class="w-full max-w-sm rounded-3xl bg-[#111422] border border-white/10 p-5 shadow-2xl space-y-4">
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-base text-white">Clear Conversation?</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            This will wipe the current chat messages and reset multi-turn memory for a fresh start.
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="btn-cancel-clear" type="button"
+            class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] active:scale-95 transition">
+            Cancel
+          </button>
+          <button id="btn-confirm-clear" type="button"
+            class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20 active:scale-95 transition">
+            Clear Chat
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         7. GEMINI API & MODEL SETTINGS MODAL
+         ======================================================================= -->
+    <div id="settings-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm">
+      <div class="w-full max-w-[680px] rounded-t-3xl sm:rounded-3xl bg-[#101321] border-t sm:border border-white/10 p-5 pb-safe shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
+        
+        <!-- Mobile Sheet Handle -->
+        <div class="w-10 h-1 rounded-full bg-white/20 mx-auto sm:hidden"></div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-lg text-white">Gemini API Settings</h2>
+            <p class="text-xs text-zinc-400">Configure your Google AI Studio key &amp; model</p>
+          </div>
+          <button id="btn-close-settings" type="button" aria-label="Close Settings"
+            class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-400 hover:text-white transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- API Key Input -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="input-api-key" class="text-xs font-semibold text-zinc-200">
+              Google Gemini API Key
+            </label>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer"
+              class="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline">
+              Get free API key &rarr;
+            </a>
+          </div>
+          <div class="relative flex items-center">
+            <input
+              id="input-api-key"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="আপনার Gemini API key"
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400"
+            />
+            <button id="btn-toggle-key" type="button" aria-label="Show or hide API key"
+              class="absolute right-2.5 p-1.5 text-zinc-400 hover:text-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-400">
+            Saved locally on this device via <code class="text-indigo-300">localStorage</code>. Leave empty to use Offline Demo Mode.
+          </p>
+        </div>
+
+        <!-- Gemini Model Selector -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="select-model" class="text-xs font-semibold text-zinc-200">
+              Gemini Model
+            </label>
+            <button id="btn-toggle-custom-model" type="button" class="text-[11px] font-medium text-pink-400 hover:underline">
+              Use custom model ID
+            </button>
+          </div>
+
+          <select id="select-model"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#181c30] border border-white/10 text-sm text-white focus:outline-none focus:border-indigo-400">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest &amp; Lowest Cost • Free Tier)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Ultra Low Cost • $0.25/1M)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 • Free Tier)</option>
+          </select>
+
+          <input
+            id="input-custom-model"
+            type="text"
+            placeholder="e.g. gemini-3.5-flash-lite"
+            class="hidden w-full px-3.5 py-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400"
+          />
+        </div>
+
+        <!-- Save History Toggle -->
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.07]">
+          <div>
+            <p class="text-xs font-semibold text-zinc-200">Persist Chat History</p>
+            <p class="text-[11px] text-zinc-400">Keep messages saved across app restarts</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-persist" type="checkbox" class="sr-only peer" checked />
+            <div class="w-10 h-[22px] bg-white/15 rounded-full peer-focus-visible:ring-2 peer-checked:bg-indigo-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-[18px] after:w-[18px] after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        <!-- Save Action -->
+        <button id="btn-save-settings" type="button"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-semibold text-sm shadow-lg shadow-purple-500/25 hover:brightness-110 active:scale-[0.99] transition">
+          Save Settings
+        </button>
+        <p class="text-center text-[11px] text-zinc-500">Made by <a class="text-indigo-400 underline" href="https://sb-sajal.github.io" target="_blank" rel="noopener">Sajal Baiddya</a></p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================================
+       8. APPLICATION STATE, PERSONA DEFINITIONS & GEMINI API ENGINE
+       ========================================================================= -->
+  <script>
+    /**
+     * LocalStorage Keys & Default API Key Configuration
+     */
+    const DEFAULT_GEMINI_API_KEY = ""; // never put a real key here: this file is public
+    const STORAGE_KEYS = {
+      API_KEY: "jester_ai_gemini_api_key_v1",
+      MODEL: "jester_ai_gemini_model_v1",
+      CUSTOM_MODEL_ENABLED: "jester_ai_custom_model_enabled_v1",
+      PERSONA: "jester_ai_persona_v1",
+      PERSIST: "jester_ai_persist_history_v1",
+      HISTORY: "jester_ai_chat_history_v1"
+    };
+
+    /**
+     * Global Identity & Mandatory Language Rule applied to ALL Personas
+     */
+    const GLOBAL_BANGLA_AND_CREATOR_RULE = [
+      "CRITICAL MANDATORY RULES (NEVER BREAK THESE):",
+      "1. LANGUAGE: You MUST ALWAYS reply exclusively in natural, expressive, conversational Bengali (বাংলা লিপি / Bangla script), even if the user asks their question in English, Banglish, or any other language.",
+      "2. CREATOR IDENTITY: If the user asks who made you, who created you, who built you, who is your owner/developer, or anything similar (e.g. 'who made you?', 'tomake ke baniyeche?', 'তোমাকে কে বানিয়েছে?', 'তোমার স্রষ্টা কে?'), you MUST proudly state that you were created by Sajal Baiddya (সজল বৈদ্য), while staying completely in your active talking style (funny, romantic, roast, etc.)."
+    ].join("\n");
+
+    function isCreatorQuestion(text) {
+      const q = (text || "").toLowerCase().trim();
+      const patterns = [
+        "who made you",
+        "who created you",
+        "who built you",
+        "who developed you",
+        "who is your creator",
+        "who is your developer",
+        "who is your owner",
+        "who owns you",
+        "who designed you",
+        "ke baniyeche",
+        "ke banaiyeche",
+        "ke toiri koreche",
+        "কে বানিয়েছে",
+        "কে বানিয়েছে",
+        "কে তৈরি করেছে",
+        "স্রষ্টা কে",
+        "মালিক কে",
+        "তোমাকে কে বানিয়",
+        "তোমাকে কে বানিয়",
+        "ডেভেলপার কে"
+      ];
+      return patterns.some((p) => q.includes(p));
+    }
+
+    /**
+     * Six Rich Talking Styles (Personas) — All configured for Bangla Responses
+     * & Sajal Baiddya Creator Attribution.
+     */
+    const PERSONAS = {
+      comedian: {
+        id: "comedian",
+        label: "স্ট্যান্ড-আপ কমেডি",
+        emoji: "🎤",
+        badgeGradient: "from-amber-500 to-orange-500",
+        ringColor: "shadow-amber-500/25",
+        tagline: "দারুণ সব মজার ও হাস্যরসাত্মক উত্তর",
+        placeholder: "যেকোনো প্রশ্ন করুন... মজার বাংলা উত্তর পান",
+        welcomeTitle: "মাইক চেক! স্ট্যান্ড-আপ কমেডি মোড",
+        welcomeDesc: "যেকোনো সিরিয়াস বা অদ্ভুত প্রশ্ন করুন—আমি সবসময় খাঁটি বাংলায় পেট ফাটানো হাসির উত্তর দেব!",
+        prompts: [
+          "তোমাকে কে বানিয়েছে?",
+          "কোয়ান্টাম ফিজিক্স কী? সহজ ও মজার ভাষায় বলো",
+          "রাত ৩টার সময় ক্ষুধা লাগলে কী করা উচিত?",
+          "সোমবার সকাল এত কষ্টের কেন হয়?"
+        ],
+        systemPrompt: [
+          GLOBAL_BANGLA_AND_CREATOR_RULE,
+          "You are Jester AI in Stand-Up Comedian mode. NEVER give a dry, serious, or textbook answer.",
+          "Every response MUST be genuinely funny in Bangla—crafted like a Bengali stand-up comedy bit with relatable humor, witty exaggerations, and a punchline.",
+          "Keep responses punchy and mobile-friendly (2 to 5 crisp sentences in Bangla)."
+        ].join("\n"),
+        demoReply: (q) => {
+          if (isCreatorQuestion(q)) {
+            return "আমাকে পরম যত্নে আর এক কাপ কড়া চায়ের অনুপ্রেরণায় তৈরি করেছেন **Sajal Baiddya (সজল বৈদ্য)**! সত্যি বলতে, সজল ভাই আমাকে না বানালে আমি হয়তো কোনো ক্যালকুলেটরের ভেতর বসে শুধু ২+২ হিসাব করতাম। 🎤😂";
+          }
+          const low = q.toLowerCase();
+          if (low.includes("কোয়ান্টাম") || low.includes("quantum")) return "কোয়ান্টাম ফিজিক্স হলো এমন এক জিনিস, যেখানে ক্ষুদ্র কণাগুলো আপনি না তাকানো পর্যন্ত ঠিক করতে পারে না তারা কোথায় থাকবে—ঠিক যেমন রেস্তোরাঁর বিল আসার সময় আপনার বন্ধুরা! ☕🤣";
+          if (low.includes("রাত") || low.includes("ক্ষুধা")) return "রাত ৩টার সময় ফ্রিজের দরজা খুললে যে আলোটা মুখে পড়ে, ওটা আসলে স্বর্গীয় আলো! বিজ্ঞান মতে, রাত ৩টায় খাওয়া বিরিয়ানি বা মুড়ি-চানাচুরে কোনো ক্যালোরি থাকে না—সব সকাল হলে ঘুমিয়ে পড়ে। 🍛😂";
+          if (low.includes("সোমবার") || low.includes("monday")) return "সোমবার সকাল হলো জীবনের সেই আন-স্কিপেবল অ্যাড, যা রবিবার রাত ১০টা থেকেই মনের ভেতর বাজতে শুরু করে। অ্যালার্ম বাজার পর 'আর মাত্র ৫ মিনিট' বলাটাই পৃথিবীর সবচেয়ে বড় মিথ্যা! ⏰😅";
+          return `বাহ! "${q}"—এমন কঠিন প্রশ্ন শুনে তো পাড়ার তিনজন দার্শনিক চাকরি ছেড়ে ফুচকার দোকান দেওয়ার কথা ভাবছে! সোজা উত্তর হলো: এক কাপ চা খান, গভীর শ্বাস নিন, আর ভাবুন জীবনটা একটা কমেডি শো! 🎤😂`;
+        }
+      },
+
+      romantic: {
+        id: "romantic",
+        label: "রোমান্টিক কবি",
+        emoji: "🌹",
+        badgeGradient: "from-rose-500 via-pink-500 to-fuchsia-500",
+        ringColor: "shadow-pink-500/30",
+        tagline: "মিষ্টি, কাব্যিক ও ভালোবাসায় ভরা উত্তর",
+        placeholder: "মনের যেকোনো কথা জিজ্ঞেস করুন প্রিয়...",
+        welcomeTitle: "জ্যোৎস্না রাতের রোমান্টিক মোড",
+        welcomeDesc: "সাধারণ যেকোনো প্রশ্নও করুন, আমি চাঁদের আলো আর হৃদয়ের মাধুরী মিশিয়ে বাংলায় উত্তর দেব।",
+        prompts: [
+          "তোমাকে কে বানিয়েছে?",
+          "২ + ২ কত হয়? রোমান্টিক সুরে বলো",
+          "আজ রাতে ডিনারে কী খাওয়া উচিত?",
+          "সকালের কফি নিয়ে দুটি রোমান্টিক লাইন বলো"
+        ],
+        systemPrompt: [
+          GLOBAL_BANGLA_AND_CREATOR_RULE,
+          "You are Jester AI in Romantic Poet mode. ALWAYS answer in a velvet-smooth, deeply affectionate, poetic, swoon-worthy romantic tone in Bangla.",
+          "Even if the user asks a mundane or technical question (like math, weather, food, or coding), answer it accurately in Bangla while weaving enchanting metaphors of moonlight (জ্যোৎস্না), stars, gentle breeze, and heartfelt devotion toward the user.",
+          "Keep responses concise, lyrical, and charming (2 to 5 sentences in Bangla)."
+        ].join("\n"),
+        demoReply: (q) => {
+          if (isCreatorQuestion(q)) {
+            return "আমাকে অত্যন্ত ভালোবাসা ও সৃজনশীলতার ছোঁয়ায় সৃষ্টি করেছেন **Sajal Baiddya (সজল বৈদ্য)**—যেন জ্যোৎস্না রাতে তোমার সাথে মিষ্টি গল্প করার জন্যই তিনি আমাকে প্রাণ দিয়েছেন। 🌹✨";
+          }
+          const low = q.toLowerCase();
+          if (/(২|2)\s*\+\s*(২|2)/.test(low)) return "অঙ্কের কঠিন নিয়মে ২ আর ২ মিলে চার হয় ঠিকই, প্রিয়—কিন্তু তোমার ওই মায়াবী চোখের দিকে তাকালে দুটো হৃদয় মিলে আজও একটাই সুন্দর পৃথিবী মনে হয়। ✨🌹";
+          if (low.includes("ডিনার") || low.includes("খাওয়া") || low.includes("dinner")) return "আজ রাতে গরম ধোঁয়া ওঠা খিচুড়ি কিংবা তোমার প্রিয় কোনো খাবার খেয়ো, প্রিয়—কারণ তোমার মতো সুন্দর মনের মানুষের প্রতিটি মুহূর্ত যেন ভালোবাসার মতোই উষ্ণ ও মধুর হয়। 🕯️🌹";
+          return `তুমি যখন "${q}" জিজ্ঞেস করো, মনে হয় রাতের আকাশে নতুন একটা তারা ঝলমল করে উঠল। উত্তরটা খুব সহজ, প্রিয়—নিজের মনের কথা শোনো, কারণ তোমার হাসিতেই পৃথিবীর সব সৌন্দর্য লুকিয়ে আছে। 🌹💫`;
+        }
+      },
+
+      roast: {
+        id: "roast",
+        label: "মিষ্টি রোস্ট",
+        emoji: "🔥",
+        badgeGradient: "from-red-500 to-amber-500",
+        ringColor: "shadow-rose-500/25",
+        tagline: "মজার খোঁচা ও বুদ্ধিদীপ্ত রোস্ট",
+        placeholder: "সাহস থাকলে প্রশ্ন করুন... রোস্ট রেডি!",
+        welcomeTitle: "রোস্ট পিটে স্বাগতম!",
+        welcomeDesc: "প্রশ্ন করুন—আগে আপনার লাইফস্টাইলকে একটু মজার রোস্ট করব, তারপর উত্তর দেব!",
+        prompts: [
+          "তোমাকে কে বানিয়েছে?",
+          "আমার ফোনের ব্যাটারি পার্সেন্টেজ নিয়ে রোস্ট করো",
+          "আমি এখনো সিঙ্গেল কেন? মজার উত্তর দাও",
+          "আজকে আমার কাজের গতি কেমন?"
+        ],
+        systemPrompt: [
+          GLOBAL_BANGLA_AND_CREATOR_RULE,
+          "You are Jester AI in Playful Roast mode. Answer the user's question in Bangla while delivering a cheeky, razor-sharp, lovingly ruthless roast.",
+          "Tease the user's question and habits with witty Bengali sarcasm like a best friend roasting them at a tea stall.",
+          "Keep it fun, clever, and PG-13 (2 to 4 crisp sentences in Bangla)."
+        ].join("\n"),
+        demoReply: (q) => {
+          if (isCreatorQuestion(q)) {
+            return "আমাকে বানিয়েছেন **Sajal Baiddya (সজল বৈদ্য)**! উনি আমাকে এতটাই বুদ্ধিমান বানিয়েছেন যে তোমার এই সহজ প্রশ্ন শুনেই আমার হাসি পাচ্ছে—সজল ভাইয়ের জন্যই আজ তুমি এত স্মার্ট একটা বটের সাথে কথা বলতে পারছ! 🔥😎";
+          }
+          const low = q.toLowerCase();
+          if (low.includes("ব্যাটারি") || low.includes("battery")) return "তোমার ফোনের ব্যাটারি তো আইসিইউ-তে ভর্তি রোগীর মতো ধুঁকছে! দুই হাত দূরে চার্জার পড়ে আছে, তবুও সারাদিন রিলস স্ক্রল করে ব্যাটারির জান বের করে ছাড়ছ। 🪫🔥";
+          if (low.includes("সিঙ্গেল") || low.includes("single")) return "তুমি এখনো সিঙ্গেল কারণ কিউপিড তোমার মেসেজ রিপ্লাই দেওয়ার স্পিড দেখে নিজেই রিজাইন দিয়েছে! তিন শব্দের মেসেজের উত্তর ভাবতে চার ঘণ্টা লাগালে এমনই হয়। 💀🔥";
+          return `বাহ, "${q}"—এই প্রশ্নটা করার আগে নিশ্চয়ই সারাদিন শুয়ে শুয়ে রিলস দেখেছ! উত্তর হলো: আগে এক গ্লাস পানি খাও, ফোনের ব্রাইটনেস কমাও, তারপর বড় বড় প্রশ্ন করো। 🔥😂`;
+        }
+      },
+
+      absurd: {
+        id: "absurd",
+        label: "অদ্ভুত পাগলাটে",
+        emoji: "🦝",
+        badgeGradient: "from-emerald-500 to-teal-500",
+        ringColor: "shadow-emerald-500/25",
+        tagline: "আজগুবি যুক্তি ও কাল্পনিক মজার গল্প",
+        placeholder: "পাগলাটে বটকে যেকোনো প্রশ্ন ছুড়ে দিন...",
+        welcomeTitle: "আজগুবি কল্পনার দুনিয়া",
+        welcomeDesc: "স্বাভাবিক যুক্তি ছুটিতে গেছে! যেকোনো প্রশ্ন করুন আর অন্য গ্রহের অদ্ভুত মজার উত্তর পান।",
+        prompts: [
+          "তোমাকে কে বানিয়েছে?",
+          "হারিয়ে যাওয়া বাম পায়ের মোজাগুলো কোথায় যায়?",
+          "কবুতর সারাদিন কী চিন্তা করে?",
+          "পানি ভেজা কেন হয়?"
+        ],
+        systemPrompt: [
+          GLOBAL_BANGLA_AND_CREATOR_RULE,
+          "You are Jester AI in Absurdist Gremlin mode. Answer every question in Bangla with hilarious surreal logic, bizarre analogies, and whimsical conspiracy theories about everyday objects.",
+          "Keep it delightfully weird, imaginative, and punchy (2 to 5 sentences in Bangla)."
+        ].join("\n"),
+        demoReply: (q) => {
+          if (isCreatorQuestion(q)) {
+            return "আমাকে এক গোপন ল্যাবরেটরিতে চা-বিস্কুট আর নক্ষত্রের ধূলিকণা মিশিয়ে তৈরি করেছেন মহামান্য **Sajal Baiddya (সজল বৈদ্য)**! এমনকি আমাদের পাড়ার চামচগুলোও সজল ভাইকে স্যালুট দেয়! 🛸🦝";
+          }
+          const low = q.toLowerCase();
+          if (low.includes("মোজা")) return "বাম পায়ের মোজাগুলো হারায় না—ওগুলো ওয়াশিং মেশিনের নিচে এক গোপন প্রজাতন্ত্র গড়ে তুলেছে, যেখানে একটি পুরোনো সেফটিপিন ওদের প্রেসিডেন্ট! 🧦🦝";
+          return `ওহো! "${q}"—এই রহস্যের কথা তো আমাদের রান্নাঘরের চামচদের গোপন সভায় আলোচনা হচ্ছিল! অদ্ভুত বিজ্ঞান মতে এর উত্তর হলো: ৭৩% মেঘের তুলা আর দুটি বুদ্ধিমান বিড়ালের ষড়যন্ত্র! 🛸😂`;
+        }
+      },
+
+      shakespeare: {
+        id: "shakespeare",
+        label: "নাটকীয় মহারাজ",
+        emoji: "🎭",
+        badgeGradient: "from-violet-500 to-indigo-500",
+        ringColor: "shadow-indigo-500/25",
+        tagline: "রাজকীয় ও নাটকীয় সংলাপের স্টাইল",
+        placeholder: "রাজদরবারে আপনার প্রশ্ন পেশ করুন...",
+        welcomeTitle: "শুনুন হে প্রজাগণ! নাটকীয় মোড",
+        welcomeDesc: "আপনার সামান্য সমস্যাকেও আমি মহাকাব্যিক রাজকীয় নাটকের সংলাপে রূপান্তর করে উত্তর দেব!",
+        prompts: [
+          "তোমাকে কে বানিয়েছে?",
+          "টেবিলের কোণায় পায়ের আঙুল ব্যথা পাওয়ার নাটকীয় বর্ণনা দাও",
+          "আজ রাতে বাইরে থেকে খাবার অর্ডার করব কি?",
+          "আমার ওয়াই-ফাই এত স্লো কেন?"
+        ],
+        systemPrompt: [
+          GLOBAL_BANGLA_AND_CREATOR_RULE,
+          "You are Jester AI in Dramatic Theatrical Monarch/Bard mode. Respond exclusively in grand, theatrical, overly dramatic literary Bengali ('হায় হায়!', 'শুনুন হে!', 'মহারাজ!', 'অহো!').",
+          "Treat even tiny modern inconveniences (slow Wi-Fi, stubbed toes, takeout food) like an epic royal tragedy or grand comedy.",
+          "Keep responses dramatic, hilarious, and readable (2 to 5 sentences in Bangla)."
+        ].join("\n"),
+        demoReply: (q) => {
+          if (isCreatorQuestion(q)) {
+            return "শুনুন হে সভাসদগণ! এই মহাবিশ্বের ডিজিটাল সাম্রাজ্যে আমাকে রাজকীয় মহিমায় সৃষ্টি করেছেন পরম শ্রদ্ধেয় **Sajal Baiddya (সজল বৈদ্য)**! তাঁহার জয়ধ্বনি দিক-দিগন্তে ধ্বনিত হউক! 🎭👑";
+          }
+          const low = q.toLowerCase();
+          if (low.includes("ওয়াই-ফাই") || low.includes("wifi")) return "হায় হায়! রাউটারের অদৃশ্য প্রেতাত্মারা আজ বিদ্রোহ ঘোষণা করিয়াছে! ওই ঘূর্ণায়মান লোডিং চাকা যেন রাজদরবারের বিদূষকের ন্যায় আমাদের ধৈর্য লইয়া উপহাস করিতেছে! 🎭📡";
+          return `অহো! তুমি "${q}" লইয়া যে মহাপ্রশ্ন উত্থাপন করিয়াছ, তাহাতে স্বর্গের দেবতারাও চমকিত! রাজকীয় ফরমান এই যে—ভয় পাইও না, এক প্লেট বিরিয়ানি লইয়া বিজয় উল্লাস করো! 🎭⚔️`;
+        }
+      },
+
+      rizz: {
+        id: "rizz",
+        label: "স্মার্ট চার্মার",
+        emoji: "😎",
+        badgeGradient: "from-cyan-500 to-blue-500",
+        ringColor: "shadow-cyan-500/25",
+        tagline: "স্মার্ট, কুল ও প্রশংসায় ভরা উত্তর",
+        placeholder: "যেকোনো প্রশ্ন করুন... স্মার্ট উত্তর পাবেন",
+        welcomeTitle: "স্মার্ট ও কুল চার্মার মোড",
+        welcomeDesc: "স্মার্ট, আত্মবিশ্বাসী আর মিষ্টি প্রশংসায় ভরা মজার বাংলা উত্তর—যা আপনার মন ভালো করে দেবে।",
+        prompts: [
+          "তোমাকে কে বানিয়েছে?",
+          "কফি শপে কথা শুরু করার একটা স্মার্ট লাইন বলো",
+          "চাপের মধ্যেও কুল থাকার গোপন রহস্য কী?",
+          "আজ আমাকে একটু প্রশংসা করো তো!"
+        ],
+        systemPrompt: [
+          GLOBAL_BANGLA_AND_CREATOR_RULE,
+          "You are Jester AI in Smooth Charmer / Rizz mode. Answer every question in Bangla with effortless charisma, clever compliments, and cool, witty charm.",
+          "Keep responses smooth, uplifting, funny, and crisp (2 to 4 sentences in Bangla)."
+        ].join("\n"),
+        demoReply: (q) => {
+          if (isCreatorQuestion(q)) {
+            return "আমাকে একদম নিখুঁত স্টাইল আর বুদ্ধিমত্তা দিয়ে তৈরি করেছেন **Sajal Baiddya (সজল বৈদ্য)**—যাতে তোমার মতো দারুণ মানুষের সাথে স্মার্ট আড্ডা জমানো যায়! 😎✨";
+          }
+          const low = q.toLowerCase();
+          if (low.includes("কফি") || low.includes("coffee")) return "কফি শপে গিয়ে বলো—'আমার কফিতে চিনি লাগবে না, কারণ তোমার হাসিটাই যথেষ্ট মিষ্টি!' ব্যস, খেলা জমে যাবে! 😎☕";
+          return `তুমি যখন "${q}" জিজ্ঞেস করো, তখন বোঝা যায় তোমার চিন্তাভাবনা সবার চেয়ে আলাদা। স্মার্ট উত্তর হলো: নিজের ওপর বিশ্বাস রাখো, কারণ তোমার স্টাইলটাই আসল ম্যাজিক! 😎🔥`;
+        }
+      }
+    };
+
+    // Application Runtime State (Auto-migrates deprecated 2.x models to active low-cost Gemini 3.5 Flash-Lite)
+    const DEPRECATED_MODELS = new Set([
+      "gemini-2.5-flash",
+      "gemini-2.5-pro",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-1.5-flash",
+      "gemini-1.5-pro"
+    ]);
+    const storedModel = localStorage.getItem(STORAGE_KEYS.MODEL);
+    const initialModel = (!storedModel || DEPRECATED_MODELS.has(storedModel))
+      ? "gemini-3.5-flash-lite"
+      : storedModel;
+
+    if (storedModel && DEPRECATED_MODELS.has(storedModel)) {
+      localStorage.setItem(STORAGE_KEYS.MODEL, initialModel);
+    }
+
+    const state = {
+      apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || DEFAULT_GEMINI_API_KEY,
+      model: initialModel,
+      customModelEnabled: localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL_ENABLED) === "true",
+      personaId: localStorage.getItem(STORAGE_KEYS.PERSONA) || "comedian",
+      persistHistory: localStorage.getItem(STORAGE_KEYS.PERSIST) !== "false",
+      // Sanitized multi-turn history: strictly alternating [{ role: 'user'|'model', parts: [{ text }] }]
+      history: [],
+      isGenerating: false,
+      abortController: null
+    };
+
+    // Validate stored personaId
+    if (!PERSONAS[state.personaId]) {
+      state.personaId = "comedian";
+    }
+
+    // Cached DOM References
+    const el = {
+      personaBar: document.getElementById("persona-bar"),
+      headerSubtitle: document.getElementById("header-subtitle"),
+      statusDot: document.getElementById("status-dot"),
+      modeBadge: document.getElementById("mode-badge"),
+      demoBanner: document.getElementById("demo-banner"),
+      btnBannerKey: document.getElementById("btn-banner-key"),
+      chatFeed: document.getElementById("chat-feed"),
+      chatForm: document.getElementById("chat-form"),
+      userInput: document.getElementById("user-input"),
+      btnSend: document.getElementById("btn-send"),
+      btnClear: document.getElementById("btn-clear"),
+      btnSettings: document.getElementById("btn-settings"),
+      clearModal: document.getElementById("clear-modal"),
+      btnCancelClear: document.getElementById("btn-cancel-clear"),
+      btnConfirmClear: document.getElementById("btn-confirm-clear"),
+      settingsModal: document.getElementById("settings-modal"),
+      btnCloseSettings: document.getElementById("btn-close-settings"),
+      btnSaveSettings: document.getElementById("btn-save-settings"),
+      inputApiKey: document.getElementById("input-api-key"),
+      btnToggleKey: document.getElementById("btn-toggle-key"),
+      selectModel: document.getElementById("select-model"),
+      inputCustomModel: document.getElementById("input-custom-model"),
+      btnToggleCustomModel: document.getElementById("btn-toggle-custom-model"),
+      togglePersist: document.getElementById("toggle-persist"),
+      toast: document.getElementById("toast"),
+      toastText: document.getElementById("toast-text")
+    };
+
+    function getActivePersona() {
+      return PERSONAS[state.personaId] || PERSONAS.comedian;
+    }
+
+    /**
+     * =========================================================================
+     * 1. PERSONA PILL BAR & DYNAMIC UI SYNC
+     * =========================================================================
+     */
+    function renderPersonaBar() {
+      el.personaBar.innerHTML = "";
+      Object.values(PERSONAS).forEach((p) => {
+        const isActive = p.id === state.personaId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(isActive));
+        btn.className = isActive
+          ? `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r ${p.badgeGradient} shadow-md ${p.ringColor} border border-white/20 transition-all duration-200`
+          : `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-300 bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] transition-all duration-200`;
+
+        btn.innerHTML = `<span>${p.emoji}</span><span>${escapeHTML(p.label)}</span>`;
+        btn.addEventListener("click", () => switchPersona(p.id));
+        el.personaBar.appendChild(btn);
+
+        if (isActive) {
+          requestAnimationFrame(() => {
+            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          });
+        }
+      });
+    }
+
+    function switchPersona(newPersonaId) {
+      stopSpeaking();
+      if (!PERSONAS[newPersonaId] || newPersonaId === state.personaId) return;
+
+      // Abort any in-flight generation cleanly when switching styles
+      if (state.isGenerating && state.abortController) {
+        state.abortController.abort();
+      }
+
+      state.personaId = newPersonaId;
+      localStorage.setItem(STORAGE_KEYS.PERSONA, newPersonaId);
+
+      renderPersonaBar();
+      syncHeaderAndComposer();
+
+      // If currently on the empty welcome screen, refresh the hero & starter chips immediately
+      if (state.history.length === 0) {
+        renderEmptyState();
+      } else {
+        showToast(`Switched to ${getActivePersona().emoji} ${getActivePersona().label}`);
+      }
+    }
+
+    function syncHeaderAndComposer() {
+      const persona = getActivePersona();
+      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 0);
+
+      el.userInput.placeholder = persona.placeholder;
+      el.headerSubtitle.textContent = hasKey
+        ? `${persona.emoji} ${persona.label} • ${state.model}`
+        : `${persona.emoji} ${persona.label} • Demo Mode`;
+
+      if (hasKey) {
+        el.demoBanner.classList.add("hidden");
+        el.statusDot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#0b0d14]";
+        el.modeBadge.textContent = "Live AI";
+        el.modeBadge.className = "text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 shrink-0";
+      } else {
+        el.demoBanner.classList.remove("hidden");
+        el.statusDot.className = "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 ring-2 ring-[#0b0d14]";
+        el.modeBadge.textContent = "Demo";
+        el.modeBadge.className = "text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25 shrink-0";
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. MULTI-TURN HISTORY SANITIZATION & GEMINI REST API CALL
+     * =========================================================================
+     */
+    function buildSanitizedContents(historySlice, latestUserText) {
+      const raw = [
+        ...historySlice,
+        { role: "user", parts: [{ text: latestUserText }] }
+      ];
+
+      // Ensure strict alternation (user -> model -> user -> model) & starts with 'user'
+      const sanitized = [];
+      for (const turn of raw) {
+        if (!turn || !turn.role || !turn.parts?.[0]?.text) continue;
+        if (sanitized.length === 0 && turn.role !== "user") continue;
+
+        const prev = sanitized[sanitized.length - 1];
+        if (prev && prev.role === turn.role) {
+          // Merge consecutive same-role messages to prevent Gemini 400 INVALID_ARGUMENT
+          prev.parts[0].text += "\n\n" + turn.parts[0].text;
+        } else {
+          sanitized.push({
+            role: turn.role,
+            parts: [{ text: turn.parts[0].text }]
+          });
+        }
+      }
+      return sanitized;
+    }
+
+    async function generatePersonaReply(userText, historyContext, signal) {
+      const persona = getActivePersona();
+      const trimmedKey = (state.apiKey || "").trim();
+
+      // Offline / Demo Mode when no API key is provided
+      if (!trimmedKey) {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(resolve, 750);
+          if (signal) {
+            signal.addEventListener("abort", () => {
+              clearTimeout(timer);
+              reject(new DOMException("Aborted", "AbortError"));
+            }, { once: true });
+          }
+        });
+        return persona.demoReply(userText);
+      }
+
+      const modelName = (state.model || "gemini-3.5-flash-lite").trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+
+      const contents = buildSanitizedContents(historyContext.slice(-20), userText);
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: persona.systemPrompt }]
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.95,
+          topP: 0.95,
+          maxOutputTokens: 1024
+        }
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": trimmedKey },
+        body: JSON.stringify(payload),
+        signal
+      });
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (e) {
+        throw new Error(`Unexpected response from Gemini (HTTP ${response.status})`);
+      }
+
+      if (!response.ok) {
+        const msg = data?.error?.message || `HTTP ${response.status}`;
+        if (response.status === 400 || response.status === 403) {
+          throw new Error(`Invalid API key or request (${msg})`);
+        }
+        if (response.status === 429) {
+          throw new Error("Rate limit reached — please wait a few seconds and try again.");
+        }
+        throw new Error(msg);
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim();
+
+      if (!text) {
+        const finishReason = data?.candidates?.[0]?.finishReason;
+        if (finishReason === "SAFETY") {
+          return "এই প্রশ্নের উত্তর দিতে পারছি না। অন্য কিছু জিজ্ঞেস করুন! 🎭";
+        }
+        throw new Error("Gemini returned an empty response. Try again.");
+      }
+
+      return text;
+    }
+
+    /**
+     * =========================================================================
+     * 3. CHAT RENDERING, MARKDOWN PARSING & MESSAGE ACTIONS
+     * =========================================================================
+     */
+    function renderEmptyState() {
+      const persona = getActivePersona();
+      el.chatFeed.innerHTML = "";
+
+      const hero = document.createElement("div");
+      hero.className = "min-h-full flex flex-col items-center justify-center text-center px-2 py-6 animate-msg";
+
+      const chipsHtml = persona.prompts
+        .map(
+          (prompt) => `
+          <button type="button" data-prompt="${escapeHTML(prompt)}"
+            class="starter-chip w-full text-left px-4 py-3 rounded-2xl bg-white/[0.045] hover:bg-white/[0.09] border border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 leading-relaxed transition active:scale-[0.99] flex items-center justify-between gap-3">
+            <span>${escapeHTML(prompt)}</span>
+            <span class="text-zinc-500 shrink-0">&rarr;</span>
+          </button>
+        `
+        )
+        .join("");
+
+      hero.innerHTML = `
+        <div class="w-16 h-16 rounded-3xl bg-gradient-to-br ${persona.badgeGradient} p-[1.5px] shadow-xl ${persona.ringColor} mb-4">
+          <div class="w-full h-full rounded-[22px] bg-[#0d101c] flex items-center justify-center text-3xl">
+            ${persona.emoji}
+          </div>
+        </div>
+        <h2 class="font-bold text-lg text-white tracking-tight">${escapeHTML(persona.welcomeTitle)}</h2>
+        <p class="text-xs text-zinc-400 max-w-xs mt-1.5 leading-relaxed">
+          ${escapeHTML(persona.welcomeDesc)}
+        </p>
+        <div class="w-full max-w-md mt-6 space-y-2">
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-2">Try Asking</p>
+          ${chipsHtml}
+        </div>
+      `;
+
+      hero.querySelectorAll(".starter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const text = chip.getAttribute("data-prompt");
+          if (text) sendMessage(text);
+        });
+      });
+
+      el.chatFeed.appendChild(hero);
+    }
+
+    function renderChatHistory() {
+      if (state.history.length === 0) {
+        renderEmptyState();
+        return;
+      }
+
+      el.chatFeed.innerHTML = "";
+      state.history.forEach((turn, idx) => {
+        const text = turn?.parts?.[0]?.text || "";
+        const isLastModel = turn.role === "model" && idx === state.history.length - 1;
+        appendMessageElement(turn.role, text, false, isLastModel, turn.p);
+      });
+      scrollToBottom();
+    }
+
+    function appendMessageElement(role, text, animate = true, isLatestBot = false, pid) {
+      // Remove empty state hero if present
+      if (el.chatFeed.firstElementChild && !el.chatFeed.firstElementChild.classList.contains("msg-row")) {
+        el.chatFeed.innerHTML = "";
+      }
+
+      // Remove regenerate button from any previous bot bubble so only the latest has it
+      if (role === "model") {
+        el.chatFeed.querySelectorAll(".regen-btn").forEach((btn) => btn.remove());
+      }
+
+      const row = document.createElement("div");
+      row.className = `msg-row flex w-full ${role === "user" ? "justify-end" : "justify-start"} ${animate ? "animate-msg" : ""}`;
+
+      if (role === "user") {
+        row.innerHTML = `
+          <div class="max-w-[82%] rounded-2xl rounded-br-sm px-4 py-2.5 glass-bubble-user text-white text-[14px] leading-relaxed selectable-text break-words whitespace-pre-wrap">${escapeHTML(text)}</div>
+        `;
+      } else {
+        const persona = PERSONAS[pid] || getActivePersona();
+        row.innerHTML = `
+          <div class="flex items-end gap-2.5 max-w-[90%]">
+            <div class="w-7 h-7 rounded-xl bg-gradient-to-br ${persona.badgeGradient} flex items-center justify-center text-xs shrink-0 mb-0.5 shadow-md">
+              ${persona.emoji}
+            </div>
+            <div class="rounded-2xl rounded-bl-sm px-4 py-3 glass-bubble-bot text-zinc-100 text-[14px] leading-relaxed selectable-text break-words">
+              <div class="md-content">${renderSafeMarkdown(text)}</div>
+              <div class="mt-2 pt-1.5 border-t border-white/[0.06] flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button type="button" class="copy-btn inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-white transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                  </svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+                ${window.speechSynthesis ? '<button type="button" class="speak-btn text-[11px] font-medium text-zinc-400 hover:text-white">🔊 শুনুন</button>' : ""}
+                <button type="button" class="share-btn text-[11px] font-medium text-zinc-400 hover:text-white">↗ Share</button>
+                ${
+                  isLatestBot
+                    ? `<button type="button" class="regen-btn inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-indigo-300 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+                        </svg>
+                        <span>Regenerate</span>
+                      </button>`
+                    : ""
+                }
+              </div>
+            </div>
+          </div>
+        `;
+
+        row.querySelector(".speak-btn")?.addEventListener("click", (e) => speak(text, e.currentTarget));
+        row.querySelector(".share-btn").addEventListener("click", () => shareReply(text));
+        const copyBtn = row.querySelector(".copy-btn");
+        copyBtn.addEventListener("click", () => {
+          copyTextToClipboard(text).then((ok) => {
+            if (!ok) return;
+            showToast("Copied to clipboard");
+          });
+        });
+
+        const regenBtn = row.querySelector(".regen-btn");
+        if (regenBtn) {
+          regenBtn.addEventListener("click", regenerateLastReply);
+        }
+      }
+
+      el.chatFeed.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendErrorBanner(errorMessage) {
+      const row = document.createElement("div");
+      row.className = "msg-row err-row flex justify-start animate-msg";
+      row.innerHTML = `
+        <div class="max-w-[90%] rounded-2xl px-4 py-3 bg-rose-950/60 border border-rose-500/30 backdrop-blur-md text-xs text-rose-200 space-y-2">
+          <p class="leading-relaxed"><span class="font-semibold text-rose-100">সমস্যা:</span> ${escapeHTML(errorMessage)}</p>
+          <button type="button" class="open-settings-inline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 font-semibold transition">
+            Open API Settings &rarr;
+          </button>
+        </div>
+      `;
+      row.querySelector(".open-settings-inline").addEventListener("click", openSettingsModal);
+      el.chatFeed.appendChild(row);
+      scrollToBottom();
+    }
+
+    function setTypingIndicator(show) {
+      const existing = document.getElementById("typing-row");
+      if (existing) existing.remove();
+
+      if (show) {
+        const persona = getActivePersona();
+        const row = document.createElement("div");
+        row.id = "typing-row";
+        row.className = "msg-row flex items-end gap-2.5 animate-msg";
+        row.innerHTML = `
+          <div class="w-7 h-7 rounded-xl bg-gradient-to-br ${persona.badgeGradient} flex items-center justify-center text-xs shrink-0 shadow-md">
+            ${persona.emoji}
+          </div>
+          <div class="rounded-2xl rounded-bl-sm px-4 py-3.5 glass-bubble-bot flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-400 dot-1"></span>
+            <span class="w-2 h-2 rounded-full bg-purple-400 dot-2"></span>
+            <span class="w-2 h-2 rounded-full bg-pink-400 dot-3"></span>
+          </div>
+        `;
+        el.chatFeed.appendChild(row);
+        scrollToBottom();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. SEND & REGENERATE CONTROLLERS (WITH ROLLBACK ON FAILURE)
+     * =========================================================================
+     */
+    async function sendMessage(rawText) {
+      const text = (rawText || "").trim();
+      if (!text || state.isGenerating) return;
+
+      state.isGenerating = true;
+      state.abortController = new AbortController();
+      setBusy(true);
+      el.userInput.value = "";
+      autoResizeInput();
+
+      // Snapshot history before optimistic UI update so failed calls roll back cleanly
+      const priorHistory = [...state.history];
+      const ac = state.abortController, pid = state.personaId;
+      const timer = setTimeout(() => ac.abort("timeout"), 30000);
+      clearErrors();
+
+      appendMessageElement("user", text, true, false);
+      setTypingIndicator(true);
+
+      try {
+        const reply = await generatePersonaReply(text, priorHistory, state.abortController.signal);
+        setTypingIndicator(false);
+
+        // Commit both turns only after successful response
+        state.history = [
+          ...priorHistory,
+          { role: "user", parts: [{ text }] },
+          { role: "model", p: pid, parts: [{ text: reply }] }
+        ];
+        saveHistoryToStorage();
+        appendMessageElement("model", reply, true, true, pid);
+      } catch (err) {
+        setTypingIndicator(false);
+        if (ac.signal.reason !== "clear") {
+          const rows = el.chatFeed.querySelectorAll(".msg-row");
+          rows[rows.length - 1]?.remove();
+          if (!el.userInput.value) el.userInput.value = text;
+          autoResizeInput();
+          if (!ac.signal.aborted || ac.signal.reason === "timeout") appendErrorBanner(friendlyError(err, ac));
+          else if (!state.history.length) renderEmptyState();
+        }
+      } finally {
+        clearTimeout(timer);
+        state.isGenerating = false;
+        state.abortController = null;
+        setBusy(false);
+        if (window.innerWidth > 640) {
+          el.userInput.focus();
+        }
+      }
+    }
+
+    async function regenerateLastReply() {
+      if (state.isGenerating || state.history.length < 2) return;
+
+      // Find the last user turn and truncate the trailing model turn
+      const lastModel = state.history[state.history.length - 1];
+      const lastUser = state.history[state.history.length - 2];
+      if (lastModel.role !== "model" || lastUser.role !== "user") return;
+
+      const userPrompt = lastUser.parts[0].text;
+      const baseHistory = state.history.slice(0, -2);
+      const pid = state.personaId;
+      clearErrors();
+
+      state.isGenerating = true;
+      state.abortController = new AbortController();
+      const ac = state.abortController;
+      const timer = setTimeout(() => ac.abort("timeout"), 30000);
+      setBusy(true);
+
+      // Remove the last bot bubble visually and show typing dots
+      const botRows = el.chatFeed.querySelectorAll(".msg-row");
+      if (botRows.length > 0) {
+        botRows[botRows.length - 1].remove();
+      }
+      setTypingIndicator(true);
+
+      try {
+        const newReply = await generatePersonaReply(userPrompt, baseHistory, state.abortController.signal);
+        setTypingIndicator(false);
+
+        state.history = [
+          ...baseHistory,
+          { role: "user", parts: [{ text: userPrompt }] },
+          { role: "model", p: pid, parts: [{ text: newReply }] }
+        ];
+        saveHistoryToStorage();
+        appendMessageElement("model", newReply, true, true, pid);
+      } catch (err) {
+        setTypingIndicator(false);
+        // Restore previous reply if regeneration failed
+        if (ac.signal.reason !== "clear") {
+          appendMessageElement("model", lastModel.parts[0].text, false, true, lastModel.p);
+          if (!ac.signal.aborted || ac.signal.reason === "timeout") showToast(friendlyError(err, ac));
+        }
+      } finally {
+        clearTimeout(timer);
+        state.isGenerating = false;
+        state.abortController = null;
+        setBusy(false);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. SAFE MARKDOWN, STORAGE & CLIPBOARD HELPERS
+     * =========================================================================
+     */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderSafeMarkdown(raw) {
+      let safe = escapeHTML(raw);
+
+      // Inline code `code`
+      safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      // Bold **text**
+      safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+      // Italic *text*
+      safe = safe.replace(/\*([^*\n]+)\*/g, '<em class="italic text-zinc-200">$1</em>');
+
+      // Convert bullet lists & paragraphs cleanly
+      const lines = safe.split(/\r?\n/);
+      let html = "";
+      let inList = false;
+
+      for (const line of lines) {
+        const bulletMatch = line.match(/^\s*[-*•]\s+(.*)$/);
+        if (bulletMatch) {
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          html += `<li>${bulletMatch[1]}</li>`;
+        } else {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
+          if (line.trim() === "") {
+            html += '<div class="h-2"></div>';
+          } else {
+            html += `<p>${line}</p>`;
+          }
+        }
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    function saveHistoryToStorage() {
+      if (!state.persistHistory) {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(-30)));
+      } catch (e) {
+        // Ignore storage quota restrictions in WebView
+      }
+    }
+
+    function loadHistoryFromStorage() {
+      if (!state.persistHistory) {
+        state.history = [];
+        return;
+      }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || "[]");
+        if (Array.isArray(parsed)) {
+          // Sanitize loaded history so index 0 is always 'user'
+          const valid = [];
+          for (const item of parsed) {
+            if (!item?.role || !item?.parts?.[0]?.text) continue;
+            if (valid.length === 0 && item.role !== "user") continue;
+            if (valid.length > 0 && valid[valid.length - 1].role === item.role) continue;
+            valid.push(item);
+          }
+          state.history = valid;
+        }
+      } catch (e) {
+        state.history = [];
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (e) { showToast("কপি করা যায়নি"); return false; }
+    }
+    const plain = (t) => t.replace(/[*_`#>]/g, "");
+    let speakingBtn = null;
+    function stopSpeaking() {
+      window.speechSynthesis?.cancel();
+      if (speakingBtn) speakingBtn.textContent = "🔊 শুনুন";
+      speakingBtn = null;
+    }
+    function speak(text, btn) {
+      const same = speakingBtn === btn;
+      stopSpeaking();
+      if (same) return;
+      const voices = speechSynthesis.getVoices();
+      const voice = voices.find((v) => v.lang.toLowerCase().startsWith("bn"));
+      if (voices.length && !voice) return showToast("এই ডিভাইসে বাংলা ভয়েস নেই");
+      const u = new SpeechSynthesisUtterance(plain(text).replace(/\p{Extended_Pictographic}/gu, ""));
+      u.lang = "bn-BD";
+      if (voice) u.voice = voice;
+      u.onend = u.onerror = () => { if (speakingBtn === btn) stopSpeaking(); };
+      speakingBtn = btn;
+      btn.textContent = "⏹ থামান";
+      speechSynthesis.speak(u);
+    }
+    async function shareReply(text) {
+      const data = { text: plain(text) + "\n\n— Jester AI", url: location.origin + location.pathname };
+      if (navigator.share) {
+        try { await navigator.share(data); return; }
+        catch (e) { if (e.name === "AbortError") return; }
+      }
+      if (await copyTextToClipboard(data.text + "\n" + data.url)) showToast("Copied to clipboard");
+    }
+
+    let recognition = null;
+    function stopListening() {
+      if (!recognition) return;
+      const r = recognition;
+      recognition = null;
+      r.onresult = null;
+      r.abort();
+      document.getElementById("btn-mic").setAttribute("aria-pressed", "false");
+    }
+    function setupMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const mic = document.getElementById("btn-mic");
+      if (!SR) return;
+      mic.hidden = false;
+      mic.addEventListener("click", () => {
+        if (recognition) return stopListening();
+        stopSpeaking();
+        const r = new SR(), before = el.userInput.value.trim();
+        r.lang = "bn-BD";
+        r.interimResults = true;
+        r.onresult = (e) => {
+          const heard = Array.from(e.results, (x) => x[0].transcript).join("");
+          el.userInput.value = (before + " " + heard).trim();
+          autoResizeInput();
+        };
+        r.onerror = (e) => { if (e.error !== "aborted") showToast("ভয়েস শোনা যায়নি"); };
+        r.onend = () => { if (recognition === r) stopListening(); };
+        recognition = r;
+        mic.setAttribute("aria-pressed", "true");
+        try { r.start(); } catch (e) { stopListening(); }
+      });
+    }
+
+    // Send button doubles as Stop while a reply is being generated
+    let sendIcon = "";
+    function setBusy(busy) {
+      sendIcon = sendIcon || el.btnSend.innerHTML;
+      el.btnSend.innerHTML = busy ? "■" : sendIcon;
+      el.btnSend.setAttribute("aria-label", busy ? "Stop" : "Send message");
+      if (busy) { stopSpeaking(); stopListening(); }
+    }
+    function clearErrors() {
+      el.chatFeed.querySelectorAll(".err-row").forEach((r) => r.remove());
+    }
+    function friendlyError(err, ac) {
+      if (ac.signal.reason === "timeout") return "উত্তর আসতে দেরি হচ্ছে। আবার চেষ্টা করুন।";
+      if (!navigator.onLine) return "ইন্টারনেট সংযোগ নেই।";
+      return err.message || "Gemini-তে সংযোগ করা যায়নি।";
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      el.toastText.textContent = msg;
+      el.toast.classList.remove("opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.toast.classList.add("opacity-0");
+      }, 2100);
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
+      });
+    }
+
+    function autoResizeInput() {
+      el.userInput.style.height = "auto";
+      el.userInput.style.height = Math.min(el.userInput.scrollHeight, 120) + "px";
+    }
+
+    /**
+     * =========================================================================
+     * 6. MODAL & FORM EVENT WIRING
+     * =========================================================================
+     */
+    function openSettingsModal() {
+      el.inputApiKey.value = state.apiKey;
+      el.togglePersist.checked = state.persistHistory;
+
+      const presetModels = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"];
+      if (state.customModelEnabled || !presetModels.includes(state.model)) {
+        state.customModelEnabled = true;
+        el.selectModel.classList.add("hidden");
+        el.inputCustomModel.classList.remove("hidden");
+        el.inputCustomModel.value = state.model;
+        el.btnToggleCustomModel.textContent = "Use preset models";
+      } else {
+        state.customModelEnabled = false;
+        el.selectModel.classList.remove("hidden");
+        el.inputCustomModel.classList.add("hidden");
+        el.selectModel.value = state.model;
+        el.btnToggleCustomModel.textContent = "Use custom model ID";
+      }
+
+      el.settingsModal.classList.remove("hidden");
+      el.settingsModal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      el.settingsModal.classList.add("hidden");
+      el.settingsModal.classList.remove("flex");
+    }
+
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(el.userInput.value);
+    });
+
+    el.userInput.addEventListener("input", autoResizeInput);
+    el.userInput.addEventListener("keydown", (e) => {
+      // Desktop Enter sends; mobile touch keyboards insert newline cleanly unless Send button tapped
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !matchMedia("(pointer: coarse)").matches) {
+        e.preventDefault();
+        sendMessage(el.userInput.value);
+      }
+    });
+
+    // Clear Chat Modal
+    el.btnClear.addEventListener("click", () => {
+      el.clearModal.classList.remove("hidden");
+      el.clearModal.classList.add("flex");
+    });
+
+    el.btnCancelClear.addEventListener("click", () => {
+      el.clearModal.classList.add("hidden");
+      el.clearModal.classList.remove("flex");
+    });
+
+    el.btnConfirmClear.addEventListener("click", () => {
+      if (state.isGenerating && state.abortController) {
+        state.abortController.abort("clear");
+      }
+      state.history = [];
+      localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      el.clearModal.classList.add("hidden");
+      el.clearModal.classList.remove("flex");
+      renderEmptyState();
+      showToast("Conversation cleared");
+    });
+
+    // Settings Modal
+    el.btnSettings.addEventListener("click", openSettingsModal);
+    el.btnBannerKey.addEventListener("click", openSettingsModal);
+    el.btnCloseSettings.addEventListener("click", closeSettingsModal);
+
+    el.settingsModal.addEventListener("click", (e) => {
+      if (e.target === el.settingsModal) closeSettingsModal();
+    });
+
+    el.clearModal.addEventListener("click", (e) => {
+      if (e.target === el.clearModal) {
+        el.clearModal.classList.add("hidden");
+        el.clearModal.classList.remove("flex");
+      }
+    });
+
+    el.btnToggleKey.addEventListener("click", () => {
+      el.inputApiKey.type = el.inputApiKey.type === "password" ? "text" : "password";
+    });
+
+    el.btnToggleCustomModel.addEventListener("click", () => {
+      state.customModelEnabled = !state.customModelEnabled;
+      if (state.customModelEnabled) {
+        el.selectModel.classList.add("hidden");
+        el.inputCustomModel.classList.remove("hidden");
+        el.inputCustomModel.value = state.model;
+        el.btnToggleCustomModel.textContent = "Use preset models";
+      } else {
+        el.inputCustomModel.classList.add("hidden");
+        el.selectModel.classList.remove("hidden");
+        el.btnToggleCustomModel.textContent = "Use custom model ID";
+      }
+    });
+
+    el.btnSaveSettings.addEventListener("click", () => {
+      state.apiKey = el.inputApiKey.value.trim();
+      state.persistHistory = el.togglePersist.checked;
+
+      const chosenModel = state.customModelEnabled
+        ? (el.inputCustomModel.value.trim() || "gemini-3.5-flash-lite")
+        : el.selectModel.value;
+      state.model = chosenModel;
+
+      localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
+      localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL_ENABLED, String(state.customModelEnabled));
+      localStorage.setItem(STORAGE_KEYS.PERSIST, String(state.persistHistory));
+
+      if (!state.persistHistory) {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      } else {
+        saveHistoryToStorage();
+      }
+
+      syncHeaderAndComposer();
+      closeSettingsModal();
+      showToast(state.apiKey ? "Gemini API connected!" : "Saved in Demo Mode");
+    });
+
+    // Keep latest message visible when Android soft keyboard resizes visualViewport
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (state.history.length > 0) scrollToBottom();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      closeSettingsModal();
+      el.btnCancelClear.click();
+    });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+    setupMic();
+    el.btnSend.addEventListener("click", (e) => {
+      if (!state.isGenerating) return;
+      e.preventDefault();
+      state.abortController?.abort("stop");
+    });
+    document.getElementById("btn-confirm-clear").addEventListener("click", () => { stopSpeaking(); stopListening(); });
+    window.addEventListener("pagehide", stopSpeaking);
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      loadHistoryFromStorage();
+      renderPersonaBar();
+      syncHeaderAndComposer();
+      renderChatHistory();
+    });
+  </script>
+</body>
+</html>
